@@ -128,11 +128,12 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
         statusText.textContent = "Đang tải portfolio (690 KB)...";
 
-        const viPdf = await pdfjsLib.getDocument("vi.pdf.pdf").promise;
-        let enPdf = null;
-        try {
-          enPdf = await pdfjsLib.getDocument("en.pdf").promise;
-        } catch (e) {}
+        const cacheBuster = "?v=" + Date.now();
+const viPdf = await pdfjsLib.getDocument("vi.pdf.pdf" + cacheBuster).promise;
+let enPdf = null;
+try {
+  enPdf = await pdfjsLib.getDocument("en.pdf" + cacheBuster).promise;
+} catch (e) {}
 
         statusText.style.display = "none";
 
