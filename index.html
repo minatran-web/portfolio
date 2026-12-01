@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio - VI / EN</title>
-  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body {
@@ -104,7 +103,7 @@
     </button>
   </div>
 
-  <div id="statusText">Đang kết nối thư viện PDF...</div>
+  <div id="statusText">Đang khởi động trình đọc PDF...</div>
   <div class="portfolio-list" id="portfolioContainer"></div>
 
   <script>
@@ -112,9 +111,12 @@
     const statusText = document.getElementById("statusText");
     let isEnglish = false;
 
+    const LIB_URL = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcGRmLmpzLzMuMTEuMTc0L3BkZi5taW4uanM=");
+    const WORKER_URL = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcGRmLmpzLzMuMTEuMTc0L3BkZi53b3JrZXIubWluLmpz");
+
     async function renderPageToCanvas(pdf, pageNum, canvas) {
       const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 1.5 });
+      const viewport = page.getViewport({ scale: 1.6 });
       const ctx = canvas.getContext("2d");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
@@ -123,24 +125,10 @@
 
     async function initPortfolio() {
       try {
-        if (typeof pdfjsLib === "undefined") {
-          throw new Error("Không tải được thư viện PDF.js. Kiểm tra lại kết nối mạng!");
-        }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+        statusText.textContent = "Đang tải portfolio (690 KB)...";
 
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://unpkg.com";
-
-        statusText.textContent = "Đang tải file vi.pdf.pdf...";
-        const loadingTask = pdfjsLib.getDocument("vi.pdf.pdf");
-
-        loadingTask.onProgress = function (progress) {
-          if (progress.total > 0) {
-            const percent = Math.round((progress.loaded / progress.total) * 100);
-            statusText.textContent = `Đang tải portfolio: ${percent}%...`;
-          }
-        };
-
-        const viPdf = await loadingTask.promise;
+        const viPdf = await pdfjsLib.getDocument("vi.pdf.pdf").promise;
         let enPdf = null;
         try {
           enPdf = await pdfjsLib.getDocument("en.pdf").promise;
@@ -196,7 +184,14 @@
       document.getElementById("flipAllBtn").textContent = isEnglish ? "Lật lại Tiếng Việt ↻" : "Lật sang English ↻";
     }
 
-    initPortfolio();
+    const s = document.createElement("script");
+    s.src = LIB_URL;
+    s.onload = initPortfolio;
+    s.onerror = () => {
+      statusText.style.color = "#f87171";
+      statusText.textContent = "Không tải được thư viện PDF.js từ máy chủ.";
+    };
+    document.head.appendChild(s);
   </script>
 </body>
 </html>
