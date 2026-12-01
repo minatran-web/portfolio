@@ -106,8 +106,7 @@
   <div class="portfolio-list" id="portfolioContainer"></div>
 
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cloudflare.com";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
 
     const container = document.getElementById("portfolioContainer");
     const statusText = document.getElementById("statusText");
@@ -124,7 +123,7 @@
 
     async function loadPortfolios() {
       try {
-        const viPdf = await pdfjsLib.getDocument("vi.pdf").promise;
+        const viPdf = await pdfjsLib.getDocument("vi.pdf.pdf").promise;
         let enPdf = null;
         try {
           enPdf = await pdfjsLib.getDocument("en.pdf").promise;
