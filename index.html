@@ -4,12 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio - VI / EN</title>
-  <script>
-    const pdfLib = document.createElement("script");
-    pdfLib.src = "https://" + "://cloudflare.com";
-    pdfLib.onload = () => initPortfolio();
-    document.head.appendChild(pdfLib);
-  </script>
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body {
@@ -48,8 +43,10 @@
     .btn:hover { transform: scale(1.05); }
     #statusText {
       margin-bottom: 16px;
-      color: #94a3b8;
+      color: #38bdf8;
       font-size: 14px;
+      text-align: center;
+      max-width: 600px;
     }
     .portfolio-list {
       width: 100%;
@@ -107,15 +104,17 @@
     </button>
   </div>
 
-  <div id="statusText">Đang tải các trang portfolio...</div>
+  <div id="statusText">Đang kết nối thư viện PDF...</div>
   <div class="portfolio-list" id="portfolioContainer"></div>
 
   <script>
+    const container = document.getElementById("portfolioContainer");
+    const statusText = document.getElementById("statusText");
     let isEnglish = false;
 
     async function renderPageToCanvas(pdf, pageNum, canvas) {
       const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 1.8 });
+      const viewport = page.getViewport({ scale: 1.5 });
       const ctx = canvas.getContext("2d");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
@@ -123,14 +122,25 @@
     }
 
     async function initPortfolio() {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://" + "://cloudflare.com";
-
-      const container = document.getElementById("portfolioContainer");
-      const statusText = document.getElementById("statusText");
-
       try {
-        const viPdf = await pdfjsLib.getDocument("vi.pdf.pdf").promise;
+        if (typeof pdfjsLib === "undefined") {
+          throw new Error("Không tải được thư viện PDF.js. Kiểm tra lại kết nối mạng!");
+        }
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://unpkg.com";
+
+        statusText.textContent = "Đang tải file vi.pdf.pdf...";
+        const loadingTask = pdfjsLib.getDocument("vi.pdf.pdf");
+
+        loadingTask.onProgress = function (progress) {
+          if (progress.total > 0) {
+            const percent = Math.round((progress.loaded / progress.total) * 100);
+            statusText.textContent = `Đang tải portfolio: ${percent}%...`;
+          }
+        };
+
+        const viPdf = await loadingTask.promise;
         let enPdf = null;
         try {
           enPdf = await pdfjsLib.getDocument("en.pdf").promise;
@@ -161,13 +171,14 @@
           `;
           container.appendChild(scene);
 
-          renderPageToCanvas(viPdf, i, document.getElementById(`vi-canvas-${i}`));
+          await renderPageToCanvas(viPdf, i, document.getElementById(`vi-canvas-${i}`));
           if (enPdf && i <= enPdf.numPages) {
-            renderPageToCanvas(enPdf, i, document.getElementById(`en-canvas-${i}`));
+            await renderPageToCanvas(enPdf, i, document.getElementById(`en-canvas-${i}`));
           }
         }
       } catch (err) {
-        statusText.textContent = "Không tìm thấy file vi.pdf.pdf. Hãy kiểm tra lại tên file trên GitHub!";
+        statusText.style.color = "#f87171";
+        statusText.textContent = "Lỗi: " + err.message;
       }
     }
 
@@ -184,6 +195,8 @@
       document.getElementById("langLabel").textContent = isEnglish ? "Viewing: English" : "Đang xem: Tiếng Việt";
       document.getElementById("flipAllBtn").textContent = isEnglish ? "Lật lại Tiếng Việt ↻" : "Lật sang English ↻";
     }
+
+    initPortfolio();
   </script>
 </body>
 </html>
