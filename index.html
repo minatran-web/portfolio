@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio - VI / EN</title>
-  <!-- Thư viện đọc PDF trực tiếp trên trình duyệt -->
   <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
@@ -111,12 +110,12 @@
       "https://cloudflare.com";
 
     const container = document.getElementById("portfolioContainer");
-    const viPdf = await pdfjsLib.getDocument("vi.pdf").promise;
+    const statusText = document.getElementById("statusText");
     let isEnglish = false;
 
     async function renderPageToCanvas(pdf, pageNum, canvas) {
       const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 1.8 }); // Độ nét cao
+      const viewport = page.getViewport({ scale: 1.8 });
       const ctx = canvas.getContext("2d");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
@@ -129,9 +128,7 @@
         let enPdf = null;
         try {
           enPdf = await pdfjsLib.getDocument("en.pdf").promise;
-        } catch (e) {
-          // Chưa có file en.pdf sẽ tự động dùng khung thông báo mặt sau
-        }
+        } catch (e) {}
 
         statusText.style.display = "none";
 
@@ -158,7 +155,6 @@
           `;
           container.appendChild(scene);
 
-          // Vẽ từng trang PDF lên thẻ
           renderPageToCanvas(viPdf, i, document.getElementById(`vi-canvas-${i}`));
           if (enPdf && i <= enPdf.numPages) {
             renderPageToCanvas(enPdf, i, document.getElementById(`en-canvas-${i}`));
