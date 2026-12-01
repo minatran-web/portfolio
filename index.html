@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio - VI / EN</title>
-  <script src="https://cloudflare.com"></script>
+  <script>
+    const pdfLib = document.createElement("script");
+    pdfLib.src = "https://" + "://cloudflare.com";
+    pdfLib.onload = () => initPortfolio();
+    document.head.appendChild(pdfLib);
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body {
@@ -106,10 +111,6 @@
   <div class="portfolio-list" id="portfolioContainer"></div>
 
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
-
-    const container = document.getElementById("portfolioContainer");
-    const statusText = document.getElementById("statusText");
     let isEnglish = false;
 
     async function renderPageToCanvas(pdf, pageNum, canvas) {
@@ -121,7 +122,13 @@
       await page.render({ canvasContext: ctx, viewport }).promise;
     }
 
-    async function loadPortfolios() {
+    async function initPortfolio() {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://" + "://cloudflare.com";
+
+      const container = document.getElementById("portfolioContainer");
+      const statusText = document.getElementById("statusText");
+
       try {
         const viPdf = await pdfjsLib.getDocument("vi.pdf.pdf").promise;
         let enPdf = null;
@@ -160,7 +167,7 @@
           }
         }
       } catch (err) {
-        statusText.textContent = "Không tìm thấy file vi.pdf. Hãy kiểm tra lại tên file trên GitHub!";
+        statusText.textContent = "Không tìm thấy file vi.pdf.pdf. Hãy kiểm tra lại tên file trên GitHub!";
       }
     }
 
@@ -177,8 +184,6 @@
       document.getElementById("langLabel").textContent = isEnglish ? "Viewing: English" : "Đang xem: Tiếng Việt";
       document.getElementById("flipAllBtn").textContent = isEnglish ? "Lật lại Tiếng Việt ↻" : "Lật sang English ↻";
     }
-
-    loadPortfolios();
   </script>
 </body>
 </html>
